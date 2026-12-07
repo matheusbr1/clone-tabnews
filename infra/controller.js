@@ -1,6 +1,7 @@
 import { InternalServerError } from "infra/errors.js"
 import { MethodNotAllowedError } from "infra/errors.js"
 import { ValidationError } from "infra/errors.js"
+import { NotFoundError } from "infra/errors.js"
 
 function onNoMatchHandler(req, res) {
   const publicErrorObject = new MethodNotAllowedError()
@@ -8,7 +9,7 @@ function onNoMatchHandler(req, res) {
 }
 
 function onErrorHandler(err, req, res) {
-  if (err instanceof ValidationError) {
+  if (err instanceof ValidationError || err instanceof NotFoundError) {
     return res.status(err.status_code).json(err)
   }
 
