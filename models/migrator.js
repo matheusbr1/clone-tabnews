@@ -8,7 +8,7 @@ function defaultMigrationOptionsFactory(dbClient) {
     dryRun: true, // Dry run: Método GET apenas simula a execução das migrações, sem aplicá-las de fato.
     dir: resolve("infra", "migrations"),
     direction: "up",
-    verbose: true,
+    log: () => {}, // Desabilita o log de execução das migrações
     migrationsTable: "pgmigrations",
   }
 }
