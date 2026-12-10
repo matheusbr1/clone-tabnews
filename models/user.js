@@ -1,12 +1,14 @@
 import database from "infra/database.js"
 import { ValidationError } from "infra/errors"
 import { NotFoundError } from "infra/errors"
+import password from "models/password.js"
 
-async function create({ username, email, password }) {
-  await validateUniqueEmail(email)
-  await validateUniqueUsername(username)
+async function create(userInputValues) {
+  await validateUniqueEmail(userInputValues.email)
+  await validateUniqueUsername(userInputValues.username)
+  await hashPasswordInObject(userInputValues)
 
-  const newUser = await runInsertQuery({ username, email, password })
+  const newUser = await runInsertQuery(userInputValues)
   return newUser
 
   async function validateUniqueEmail(email) {
@@ -49,6 +51,11 @@ async function create({ username, email, password }) {
         action: "Utilize outro username para realizar o cadastro.",
       })
     }
+  }
+
+  async function hashPasswordInObject(userInputValues) {
+    const hashedPassword = await password.hash(userInputValues.password)
+    userInputValues.password = hashedPassword
   }
 
   async function runInsertQuery({ username, email, password }) {
