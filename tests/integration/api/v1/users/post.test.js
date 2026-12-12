@@ -46,8 +46,14 @@ describe("POST /api/v1/users", () => {
       expect(Date.parse(response.body.updated_at)).not.toBeNaN()
 
       const userInDatabase = await user.findOneByUsername(payload.username)
-      const correctPasswordMatch = await password.compare(payload.password, userInDatabase.password)
-      const incorrectPasswordMatch = await password.compare("wrongpassword", userInDatabase.password)
+      const correctPasswordMatch = await password.compare(
+        payload.password,
+        userInDatabase.password,
+      )
+      const incorrectPasswordMatch = await password.compare(
+        "wrongpassword",
+        userInDatabase.password,
+      )
 
       expect(correctPasswordMatch).toBe(true)
       expect(incorrectPasswordMatch).toBe(false)
@@ -83,7 +89,7 @@ describe("POST /api/v1/users", () => {
       expect(response2.body).toEqual({
         name: "ValidationError",
         message: "O email informado já está sendo utilizado.",
-        action: "Utilize outro email para realizar o cadastro.",
+        action: "Utilize outro email para realizar esta operação.",
         status_code: 400,
       })
     })
@@ -118,7 +124,7 @@ describe("POST /api/v1/users", () => {
       expect(response2.body).toEqual({
         name: "ValidationError",
         message: "O username informado já está sendo utilizado.",
-        action: "Utilize outro username para realizar o cadastro.",
+        action: "Utilize outro username para realizar esta operação.",
         status_code: 400,
       })
     })
