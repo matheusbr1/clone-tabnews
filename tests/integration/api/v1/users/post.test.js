@@ -1,5 +1,7 @@
 import orquestrator from "tests/orquestrator"
 import { version as UUIDVersion } from "uuid"
+import user from "models/user.js"
+import password from "models/password.js"
 
 beforeEach(async () => {
   await orquestrator.waitForAllServices() // Aguarda os serviços evitando race-condition
@@ -34,6 +36,7 @@ describe("POST /api/v1/users", () => {
       expect(response.body).toEqual({
         id: response.body.id,
         ...payload,
+        password: response.body.password,
         created_at: response.body.created_at,
         updated_at: response.body.updated_at,
       })
@@ -41,6 +44,19 @@ describe("POST /api/v1/users", () => {
       expect(UUIDVersion(response.body.id)).toBe(4)
       expect(Date.parse(response.body.created_at)).not.toBeNaN()
       expect(Date.parse(response.body.updated_at)).not.toBeNaN()
+
+      const userInDatabase = await user.findOneByUsername(payload.username)
+      const correctPasswordMatch = await password.compare(
+        payload.password,
+        userInDatabase.password,
+      )
+      const incorrectPasswordMatch = await password.compare(
+        "wrongpassword",
+        userInDatabase.password,
+      )
+
+      expect(correctPasswordMatch).toBe(true)
+      expect(incorrectPasswordMatch).toBe(false)
     })
 
     test("duplicated 'email'", async () => {
@@ -56,6 +72,7 @@ describe("POST /api/v1/users", () => {
       expect(response1.body).toEqual({
         id: response1.body.id,
         ...payload1,
+        password: response1.body.password,
         created_at: response1.body.created_at,
         updated_at: response1.body.updated_at,
       })
@@ -72,7 +89,7 @@ describe("POST /api/v1/users", () => {
       expect(response2.body).toEqual({
         name: "ValidationError",
         message: "O email informado já está sendo utilizado.",
-        action: "Utilize outro email para realizar o cadastro.",
+        action: "Utilize outro email para realizar esta operação.",
         status_code: 400,
       })
     })
@@ -90,6 +107,7 @@ describe("POST /api/v1/users", () => {
       expect(response1.body).toEqual({
         id: response1.body.id,
         ...payload1,
+        password: response1.body.password,
         created_at: response1.body.created_at,
         updated_at: response1.body.updated_at,
       })
@@ -106,7 +124,7 @@ describe("POST /api/v1/users", () => {
       expect(response2.body).toEqual({
         name: "ValidationError",
         message: "O username informado já está sendo utilizado.",
-        action: "Utilize outro username para realizar o cadastro.",
+        action: "Utilize outro username para realizar esta operação.",
         status_code: 400,
       })
     })
