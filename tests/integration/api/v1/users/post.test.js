@@ -9,7 +9,7 @@ beforeEach(async () => {
   await orquestrator.runPendingMigrations() // Executa as migrations para criar as tabelas necessárias
 })
 
-async function fetchUsers(payload) {
+async function postUser(payload) {
   const res = await fetch("http://localhost:3000/api/v1/users", {
     method: "POST",
     headers: {
@@ -30,7 +30,7 @@ describe("POST /api/v1/users", () => {
         password: "password123",
       }
 
-      const response = await fetchUsers(payload)
+      const response = await postUser(payload)
       expect(response.status).toBe(201)
 
       expect(response.body).toEqual({
@@ -66,7 +66,7 @@ describe("POST /api/v1/users", () => {
         password: "password123",
       }
 
-      const response1 = await fetchUsers(payload1)
+      const response1 = await postUser(payload1)
       expect(response1.status).toBe(201)
 
       expect(response1.body).toEqual({
@@ -83,7 +83,7 @@ describe("POST /api/v1/users", () => {
         password: "password123",
       }
 
-      const response2 = await fetchUsers(payload2)
+      const response2 = await postUser(payload2)
       expect(response2.status).toBe(400)
 
       expect(response2.body).toEqual({
@@ -101,7 +101,7 @@ describe("POST /api/v1/users", () => {
         password: "password123",
       }
 
-      const response1 = await fetchUsers(payload1)
+      const response1 = await postUser(payload1)
       expect(response1.status).toBe(201)
 
       expect(response1.body).toEqual({
@@ -118,7 +118,7 @@ describe("POST /api/v1/users", () => {
         password: "password123",
       }
 
-      const response2 = await fetchUsers(payload2)
+      const response2 = await postUser(payload2)
       expect(response2.status).toBe(400)
 
       expect(response2.body).toEqual({
